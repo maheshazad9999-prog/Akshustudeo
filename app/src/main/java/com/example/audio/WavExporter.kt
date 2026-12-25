@@ -91,7 +91,7 @@ object WavExporter {
             type = "audio/wav"
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_SUBJECT, title)
-            putExtra(Intent.EXTRA_TEXT, "Created in Faltu Mein Gaana Banao — Likho Kuch Bhi, AI Se Gaana Banwao!")
+            putExtra(Intent.EXTRA_TEXT, "Created in दर्द भरे गाने – AI Song Maker!")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(intent, "Share Track"))

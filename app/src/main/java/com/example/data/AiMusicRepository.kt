@@ -25,6 +25,12 @@ data class GeneratedSongBlueprint(
 interface AiMusicRepository {
     val isLiveCloudAiConnected: Boolean
 
+    suspend fun suggestTitles(
+        topic: String,
+        genre: MusicGenre,
+        language: String
+    ): List<String>
+
     suspend fun generateLyrics(
         topic: String,
         genre: MusicGenre,
@@ -61,6 +67,43 @@ class PlaceholderAiMusicRepository : AiMusicRepository {
 
     private val placeholderNotice =
         "Sample Draft (Firebase AI Logic is not enabled — enable Firebase in AI Studio to connect live Gemini AI lyrics & composition)."
+
+    override suspend fun suggestTitles(
+        topic: String,
+        genre: MusicGenre,
+        language: String
+    ): List<String> {
+        delay(220)
+        val clean = topic.trim().split(" ").filter { it.length > 2 }.take(2).joinToString(" ")
+            .replaceFirstChar { it.uppercase() }
+        return when (genre) {
+            MusicGenre.HEART_BROKEN, MusicGenre.SAD, MusicGenre.BREAKUP, MusicGenre.EMOTIONAL -> listOf(
+                if (clean.isNotBlank()) "$clean Ki Tanhaai" else "Aansu Aur Raat",
+                "Adhoori Mulakaat (Dard)",
+                "Tere Bina Khamoshi"
+            )
+            MusicGenre.MOTIVATIONAL_RAP, MusicGenre.HINDI_RAP, MusicGenre.ATTITUDE -> listOf(
+                if (clean.isNotBlank()) "$clean — Hustle Mode" else "Zidd Meri Pehchaan",
+                "Rukna Mana Hai",
+                "Zero Se Hero"
+            )
+            MusicGenre.SHIVA_BHAJAN, MusicGenre.BHAKTI -> listOf(
+                "Har Har Mahadev Echo",
+                "Kailash Ki Pukaar",
+                "Bhakti Ka Noor"
+            )
+            MusicGenre.DESH_BHAKTI -> listOf(
+                "Mitti Ki Shaan",
+                "Tiranga Mera Garv",
+                "Jai Hind Anthem"
+            )
+            else -> listOf(
+                if (clean.isNotBlank()) "$clean Vibe" else "Raat Ki Dhun",
+                "Dil Se ${genre.displayName.replace(" Songs", "")}",
+                "Neon Yaadein"
+            )
+        }
+    }
 
     override suspend fun generateLyrics(
         topic: String,

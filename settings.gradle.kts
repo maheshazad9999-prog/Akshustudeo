@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Faltu Mein Gaana Banao"
+rootProject.name = "Dard Bhare Gaane AI Song Maker"
 
 include(":app")

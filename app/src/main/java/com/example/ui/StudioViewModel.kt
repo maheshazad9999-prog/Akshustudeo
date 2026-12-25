@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.audio.CoverExporter
 import com.example.audio.DjMixerState
 import com.example.audio.PlaybackState
 import com.example.audio.StudioSynthEngine
@@ -17,10 +18,12 @@ import com.example.data.MasteringParams
 import com.example.data.MasteringPreset
 import com.example.data.MusicGenre
 import com.example.data.MusicProjectEntity
+import com.example.data.NetworkMonitor
 import com.example.data.PaymentLogEntity
 import com.example.data.PlaceholderAiMusicRepository
 import com.example.data.PlaylistEntity
 import com.example.data.PlaylistSongCrossRef
+import com.example.data.SingingStyle
 import com.example.data.SongEntity
 import com.example.data.SongMood
 import com.example.data.StudioDatabase
@@ -38,11 +41,17 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
 
+enum class RepeatMode(val label: String) {
+    OFF("Off"),
+    ALL("All"),
+    ONE("One")
+}
+
 enum class StudioTab(val label: String) {
-    HOME("Studio"),
+    HOME("Home"),
     CREATE("Create"),
     DJ("DJ Deck"),
-    LIBRARY("Library"),
+    LIBRARY("My Songs"),
     PROFILE("Profile")
 }
 
@@ -54,24 +63,26 @@ sealed interface ActiveSubScreen {
 }
 
 data class CreateDraftState(
-    val mode: String = "SONG", // SONG, LYRICS, INSTRUMENTAL
+    val mode: String = "SONG", // SONG (Text-to-Song), LYRICS (Lyrics-to-Song), INSTRUMENTAL
     val prompt: String = "",
     val lyrics: String = "",
     val title: String = "",
-    val genre: MusicGenre = MusicGenre.TRAP,
+    val titleSuggestions: List<String> = emptyList(),
+    val genre: MusicGenre = MusicGenre.HEART_BROKEN,
     val customGenre: String = "",
-    val language: String = "Hinglish",
-    val mood: SongMood = SongMood.ENERGETIC,
+    val language: String = "Hindi / Hinglish",
+    val mood: SongMood = SongMood.HEARTBREAK,
+    val singingStyle: SingingStyle = SingingStyle.SAD,
     val vocalStyle: VocalStyle = VocalStyle.MALE,
     val vocalTone: Float = 0.5f,
     val vocalPitch: Float = 0.5f,
-    val vocalVibrato: Float = 0.35f,
-    val bpm: Int = 140,
+    val vocalVibrato: Float = 0.4f,
+    val bpm: Int = 72,
     val instruments: Set<InstrumentType> = setOf(
-        InstrumentType.DRUMS,
-        InstrumentType.BASS,
-        InstrumentType.SYNTH,
-        InstrumentType.DJ_BEATS
+        InstrumentType.PIANO,
+        InstrumentType.FLUTE,
+        InstrumentType.STRINGS,
+        InstrumentType.DRUMS
     ),
     val isGeneratingLyrics: Boolean = false,
     val isGeneratingSong: Boolean = false,
@@ -86,6 +97,9 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private val prefs = StudioPreferences(application)
     val aiRepository: AiMusicRepository = PlaceholderAiMusicRepository()
     val audioEngine = StudioSynthEngine()
+
+    val isOnline: StateFlow<Boolean> = NetworkMonitor.observeIsOnline(application)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val songs: StateFlow<List<SongEntity>> = dao.observeSongs()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -141,6 +155,92 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _toastMessage = MutableStateFlow<String?>(null)
     val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
+
+    private val _repeatMode = MutableStateFlow(RepeatMode.ALL)
+    val repeatMode: StateFlow<RepeatMode> = _repeatMode.asStateFlow()
+
+    private val _isShuffleEnabled = MutableStateFlow(false)
+    val isShuffleEnabled: StateFlow<Boolean> = _isShuffleEnabled.asStateFlow()
+
+    private val _playerVolume = MutableStateFlow(0.85f)
+    val playerVolume: StateFlow<Float> = _playerVolume.asStateFlow()
+
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    fun updateSearchQuery(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun toggleRepeatMode() {
+        _repeatMode.value = when (_repeatMode.value) {
+            RepeatMode.OFF -> RepeatMode.ALL
+            RepeatMode.ALL -> RepeatMode.ONE
+            RepeatMode.ONE -> RepeatMode.OFF
+        }
+        showMessage("Repeat: ${_repeatMode.value.label}")
+    }
+
+    fun toggleShuffle() {
+        _isShuffleEnabled.value = !_isShuffleEnabled.value
+        showMessage(if (_isShuffleEnabled.value) "Shuffle ON" else "Shuffle OFF")
+    }
+
+    fun setPlayerVolume(vol: Float) {
+        val clamped = vol.coerceIn(0f, 1f)
+        _playerVolume.value = clamped
+        audioEngine.setMasterVolume(clamped)
+    }
+
+    fun playNextSong() {
+        val list = songs.value
+        if (list.isEmpty()) return
+        val currentId = playbackState.value.activeSong?.id
+        if (_repeatMode.value == RepeatMode.ONE && currentId != null) {
+            list.firstOrNull { it.id == currentId }?.let { playSong(it) }
+            return
+        }
+        val next = if (_isShuffleEnabled.value && list.size > 1) {
+            list.filter { it.id != currentId }.random()
+        } else {
+            val idx = list.indexOfFirst { it.id == currentId }
+            list[(idx + 1).mod(list.size)]
+        }
+        playSong(next)
+    }
+
+    fun playPreviousSong() {
+        val list = songs.value
+        if (list.isEmpty()) return
+        val currentId = playbackState.value.activeSong?.id
+        val idx = list.indexOfFirst { it.id == currentId }
+        val prev = list[(idx - 1).mod(list.size)]
+        playSong(prev)
+    }
+
+    fun suggestSongTitles() {
+        val state = _draft.value
+        viewModelScope.launch {
+            val suggestions = aiRepository.suggestTitles(state.prompt, state.genre, state.language)
+            _draft.value = _draft.value.copy(
+                titleSuggestions = suggestions,
+                title = if (_draft.value.title.isBlank()) suggestions.firstOrNull().orEmpty() else _draft.value.title
+            )
+            showMessage("Suggested ${suggestions.size} song titles")
+        }
+    }
+
+    fun downloadAndShareCover(song: SongEntity) {
+        viewModelScope.launch {
+            runCatching {
+                val file = CoverExporter.saveCoverImage(getApplication(), song)
+                CoverExporter.shareCoverFile(getApplication(), file, song.title)
+                showMessage("Cover image saved: ${file.name}")
+            }.onFailure {
+                showMessage("Cover export failed: ${it.localizedMessage}")
+            }
+        }
+    }
 
     fun selectTab(tab: StudioTab) {
         _subScreen.value = ActiveSubScreen.None
@@ -349,6 +449,9 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     isInstrumental = state.mode == "INSTRUMENTAL" || state.vocalStyle == VocalStyle.INSTRUMENTAL,
                     isPlaceholderAi = blueprint.isPlaceholder,
                     isDemoTrack = false,
+                    singingStyle = state.singingStyle.name,
+                    isTrending = false,
+                    playCount = 1,
                     trimEndSec = blueprint.durationSec.toFloat()
                 )
                 val songId = dao.insertSong(newSong)
@@ -559,7 +662,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             putExtra(Intent.EXTRA_SUBJECT, song.title)
             putExtra(
                 Intent.EXTRA_TEXT,
-                "🎵 ${song.title} (${song.genre().displayName} • ${song.bpm} BPM)\n\n${song.lyrics}\n\nMade with Faltu Mein Gaana Banao — Likho Kuch Bhi, AI Se Gaana Banwao!"
+                "🎵 ${song.title} (${song.genre().displayName} • ${song.bpm} BPM)\n\n${song.lyrics}\n\nMade with दर्द भरे गाने – AI Song Maker!"
             )
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }

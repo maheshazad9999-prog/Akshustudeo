@@ -108,6 +108,11 @@ fun FaltuGaanaApp(vm: StudioViewModel = viewModel()) {
     val editorParams by vm.editorParams.collectAsStateWithLifecycle()
     val isExporting by vm.isExporting.collectAsStateWithLifecycle()
     val toastMessage by vm.toastMessage.collectAsStateWithLifecycle()
+    val isOnline by vm.isOnline.collectAsStateWithLifecycle()
+    val searchQuery by vm.searchQuery.collectAsStateWithLifecycle()
+    val repeatMode by vm.repeatMode.collectAsStateWithLifecycle()
+    val isShuffleEnabled by vm.isShuffleEnabled.collectAsStateWithLifecycle()
+    val playerVolume by vm.playerVolume.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(toastMessage) {
@@ -209,10 +214,20 @@ fun FaltuGaanaApp(vm: StudioViewModel = viewModel()) {
                     LyricsPlayerScreen(
                         playback = playback,
                         waveform = waveform,
+                        repeatMode = repeatMode,
+                        isShuffleEnabled = isShuffleEnabled,
+                        volume = playerVolume,
                         onBack = { vm.navigateBack() },
                         onTogglePlay = vm::togglePlayPause,
+                        onPrevious = vm::playPreviousSong,
+                        onNext = vm::playNextSong,
+                        onToggleRepeat = vm::toggleRepeatMode,
+                        onToggleShuffle = vm::toggleShuffle,
+                        onVolumeChange = vm::setPlayerVolume,
                         onSeek = vm::seekTo,
                         onOpenEditor = vm::openEditor,
+                        onExportWav = { vm.exportSongToWav(it) },
+                        onDownloadCover = vm::downloadAndShareCover,
                         onShare = vm::shareSongText
                     )
                 }
@@ -221,6 +236,9 @@ fun FaltuGaanaApp(vm: StudioViewModel = viewModel()) {
                     when (selectedTab) {
                         StudioTab.HOME -> HomeScreen(
                             songs = songs,
+                            searchQuery = searchQuery,
+                            onSearchQueryChange = vm::updateSearchQuery,
+                            isOnline = isOnline,
                             projectsCount = projects.size,
                             downloadsCount = downloads.size,
                             profile = profile,
@@ -235,13 +253,15 @@ fun FaltuGaanaApp(vm: StudioViewModel = viewModel()) {
                             onPlaySong = { song ->
                                 if (playback.activeSong?.id == song.id) vm.togglePlayPause() else vm.playSong(song)
                             },
-                            onOpenEditor = vm::openEditor
+                            onOpenEditor = vm::openEditor,
+                            onExportWav = { vm.exportSongToWav(it) }
                         )
 
                         StudioTab.CREATE -> CreateStudioScreen(
                             draft = draft,
                             profile = profile,
                             onUpdateDraft = vm::updateDraft,
+                            onSuggestTitles = vm::suggestSongTitles,
                             onGenerateLyrics = vm::generateLyricsDraft,
                             onRewriteLyrics = vm::rewriteLyricsDraft,
                             onGenerateSong = vm::generateCompleteSong

@@ -10,35 +10,42 @@ enum class MusicGenre(
     val defaultBpm: Int,
     val defaultKey: String,
     val coverKey: String,
-    val accentHex: Long
+    val accentHex: Long,
+    val isFeaturedCategory: Boolean = false
 ) {
-    SAD("Sad Songs", "Emotion", 78, "Am", "lofi", 0xFF6366F1),
-    LOVE("Love Songs", "Emotion", 92, "C", "lofi", 0xFFF43F8C),
-    ROMANTIC("Romantic Songs", "Emotion", 88, "F", "lofi", 0xFFEC4899),
-    BREAKUP("Breakup Songs", "Emotion", 82, "Dm", "lofi", 0xFF8B5CF6),
-    EMOTIONAL("Emotional Songs", "Emotion", 76, "Em", "lofi", 0xFF7C3AED),
-    BHAKTI("Bhakti Songs", "Devotional", 86, "D", "bhakti", 0xFFA855F7),
-    SHIVA_BHAJAN("Shiva Bhajans", "Devotional", 90, "Dm", "bhakti", 0xFF38BDF8),
-    KRISHNA_BHAJAN("Krishna Bhajans", "Devotional", 84, "G", "bhakti", 0xFF00D4FF),
-    HANUMAN_BHAJAN("Hanuman Bhajans", "Devotional", 104, "E", "bhakti", 0xFFF59E0B),
-    RAP("Rap", "Urban", 96, "Cm", "rap", 0xFFA855F7),
-    HIP_HOP("Hip-Hop", "Urban", 92, "Gm", "rap", 0xFF8B5CF6),
-    TRAP("Trap", "Urban", 140, "Fm", "rap", 0xFF00D4FF),
-    DRILL("Drill", "Urban", 144, "C#m", "rap", 0xFF6366F1),
-    LO_FI("Lo-Fi", "Chill", 74, "F", "lofi", 0xFF38BDF8),
-    DJ_REMIX("DJ Remix", "Electronic", 128, "Am", "dj", 0xFF00D4FF),
-    EDM("EDM", "Electronic", 130, "Em", "dj", 0xFFA855F7),
-    POP("Pop", "Mainstream", 118, "C", "rap", 0xFFF43F8C),
-    ROCK("Rock", "Mainstream", 124, "E", "rap", 0xFFEF4444),
-    CLASSICAL("Classical", "Acoustic", 72, "D", "bhakti", 0xFFC084FC),
-    FOLK("Folk", "Regional", 102, "G", "bhakti", 0xFF10B981),
-    PUNJABI("Punjabi", "Regional", 108, "Bm", "rap", 0xFFF59E0B),
-    HARYANVI("Haryanvi", "Regional", 112, "Am", "rap", 0xFF00D4FF),
-    BHOJPURI("Bhojpuri", "Regional", 116, "C", "dj", 0xFFF43F8C),
-    PAHADI("Pahadi", "Regional", 98, "G", "bhakti", 0xFF10B981),
-    CINEMATIC("Cinematic", "Score", 80, "Dm", "studio", 0xFF8B5CF6),
-    INSTRUMENTAL("Instrumental", "Score", 94, "Am", "studio", 0xFF38BDF8),
-    CUSTOM("Custom Genre", "Custom", 100, "Am", "studio", 0xFFA855F7);
+    SAD("Sad Songs", "Heartache", 76, "Am", "lofi", 0xFF9333EA, true),
+    HEART_BROKEN("Heart Broken Songs", "Heartache", 72, "Dm", "lofi", 0xFFC084FC, true),
+    EMOTIONAL("Emotional Songs", "Heartache", 78, "Em", "lofi", 0xFFA855F7, true),
+    MOTIVATIONAL_RAP("Motivational Rap", "Rap", 98, "Cm", "rap", 0xFF00D4FF, true),
+    HINDI_RAP("Hindi Rap", "Rap", 96, "Gm", "rap", 0xFFA855F7, true),
+    LO_FI("Lo-fi Songs", "Chill", 74, "F", "lofi", 0xFF38BDF8, true),
+    LOVE("Love Songs", "Romance", 92, "C", "lofi", 0xFFF43F8C, true),
+    BREAKUP("Breakup Songs", "Heartache", 82, "Dm", "lofi", 0xFF8B5CF6, true),
+    BHAKTI("Devotional Songs", "Devotional", 86, "D", "bhakti", 0xFFA855F7, true),
+    SHIVA_BHAJAN("Shiv Bhajan", "Devotional", 90, "Dm", "bhakti", 0xFF38BDF8, true),
+    ROMANTIC("Romantic Songs", "Romance", 88, "F", "lofi", 0xFFEC4899, true),
+    FRIENDSHIP("Friendship Songs", "Vibe", 104, "G", "studio", 0xFF10B981, true),
+    ATTITUDE("Attitude Songs", "Rap", 136, "Fm", "rap", 0xFFF43F8C, true),
+    DESH_BHAKTI("Desh Bhakti Songs", "Patriotic", 102, "D", "bhakti", 0xFFF59E0B, true),
+    KRISHNA_BHAJAN("Krishna Bhajans", "Devotional", 84, "G", "bhakti", 0xFF00D4FF, false),
+    HANUMAN_BHAJAN("Hanuman Bhajans", "Devotional", 104, "E", "bhakti", 0xFFF59E0B, false),
+    RAP("Rap", "Rap", 96, "Cm", "rap", 0xFFA855F7, false),
+    HIP_HOP("Hip-Hop", "Rap", 92, "Gm", "rap", 0xFF8B5CF6, false),
+    TRAP("Trap", "Rap", 140, "Fm", "rap", 0xFF00D4FF, false),
+    DRILL("Drill", "Rap", 144, "C#m", "rap", 0xFF6366F1, false),
+    DJ_REMIX("DJ Remix", "Electronic", 128, "Am", "dj", 0xFF00D4FF, false),
+    EDM("EDM", "Electronic", 130, "Em", "dj", 0xFFA855F7, false),
+    POP("Pop", "Mainstream", 118, "C", "rap", 0xFFF43F8C, false),
+    ROCK("Rock", "Mainstream", 124, "E", "rap", 0xFFEF4444, false),
+    CLASSICAL("Classical", "Acoustic", 72, "D", "bhakti", 0xFFC084FC, false),
+    FOLK("Folk", "Regional", 102, "G", "bhakti", 0xFF10B981, false),
+    PUNJABI("Punjabi", "Regional", 108, "Bm", "rap", 0xFFF59E0B, false),
+    HARYANVI("Haryanvi", "Regional", 112, "Am", "rap", 0xFF00D4FF, false),
+    BHOJPURI("Bhojpuri", "Regional", 116, "C", "dj", 0xFFF43F8C, false),
+    PAHADI("Pahadi", "Regional", 98, "G", "bhakti", 0xFF10B981, false),
+    CINEMATIC("Cinematic", "Score", 80, "Dm", "studio", 0xFF8B5CF6, false),
+    INSTRUMENTAL("Instrumental", "Score", 94, "Am", "studio", 0xFF38BDF8, false),
+    CUSTOM("Custom Genre", "Custom", 100, "Am", "studio", 0xFFA855F7, false);
 
     fun coverRes(): Int = when (coverKey) {
         "bhakti" -> R.drawable.img_cover_bhakti
@@ -49,9 +56,20 @@ enum class MusicGenre(
     }
 
     companion object {
+        val featuredCategories: List<MusicGenre> = entries.filter { it.isFeaturedCategory }
+
         fun fromName(name: String): MusicGenre =
-            entries.firstOrNull { it.name.equals(name, true) || it.displayName.equals(name, true) } ?: LO_FI
+            entries.firstOrNull { it.name.equals(name, true) || it.displayName.equals(name, true) } ?: SAD
     }
+}
+
+enum class SingingStyle(val label: String, val bpmDelta: Int) {
+    SLOW("Slow", -12),
+    FAST("Fast", 16),
+    SAD("Sad", -10),
+    EMOTIONAL("Emotional", -6),
+    RAP("Rap", 8),
+    DEVOTIONAL("Devotional", -4)
 }
 
 enum class SongMood(val label: String) {
@@ -149,6 +167,9 @@ data class SongEntity(
     val isInstrumental: Boolean = false,
     val isPlaceholderAi: Boolean = true,
     val isDemoTrack: Boolean = false,
+    val singingStyle: String = "EMOTIONAL",
+    val isTrending: Boolean = false,
+    val playCount: Int = 12,
     val createdAt: Long = System.currentTimeMillis(),
     // Audio editor & mastering defaults
     val trimStartSec: Float = 0f,

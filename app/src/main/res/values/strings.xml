@@ -1,11 +1,12 @@
 <resources>
-    <string name="app_name">Faltu Mein Gaana Banao</string>
-    <string name="app_tagline">Likho Kuch Bhi, AI Se Gaana Banwao!</string>
-    <string name="nav_home">Studio</string>
+    <string name="app_name">दर्द भरे गाने – AI Song Maker</string>
+    <string name="app_tagline">Dil Ke Lafz, AI Ki Dhun — Original Hindi Songs</string>
+    <string name="nav_home">Home</string>
     <string name="nav_create">Create</string>
     <string name="nav_dj">DJ Deck</string>
-    <string name="nav_library">Library</string>
+    <string name="nav_library">My Songs</string>
     <string name="nav_profile">Profile</string>
-    <string name="firebase_required_notice">Sample Draft Mode: Enable Firebase in AI Studio to connect live Gemini AI generation &amp; cloud sync.</string>
-    <string name="audio_preview_notice">Audio uses the real-time on-device synth engine. Studio AI vocal singing requires connecting a cloud music API.</string>
+    <string name="firebase_required_notice">Sample Draft Mode: Enable Firebase in AI Studio to connect live Gemini AI lyrics, vocals &amp; cloud sync.</string>
+    <string name="audio_preview_notice">Audio plays with the on-device synth engine. Studio AI vocal singing &amp; MP3 encoding require connecting a backend API.</string>
+    <string name="copyright_notice">Usage &amp; Rights: Tracks crafted here are original local compositions/drafts for personal preview and creative editing. Verify licensing before commercial release with external AI APIs.</string>
 </resources>

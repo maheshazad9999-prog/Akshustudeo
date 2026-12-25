@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.InstrumentType
 import com.example.data.MusicGenre
+import com.example.data.SingingStyle
 import com.example.data.SongMood
 import com.example.data.UserProfileState
 import com.example.data.VocalStyle
@@ -77,7 +78,7 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 
 private val STUDIO_LANGUAGES = listOf(
-    "Hinglish", "Hindi", "English", "Punjabi", "Haryanvi", "Bhojpuri", "Pahadi", "Marathi", "Tamil", "Telugu", "Bengali", "Gujarati"
+    "Hindi / Hinglish", "Hindi", "English", "Punjabi", "Haryanvi", "Bhojpuri", "Pahadi", "Marathi", "Tamil", "Telugu", "Bengali", "Gujarati"
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -86,6 +87,7 @@ fun CreateStudioScreen(
     draft: CreateDraftState,
     profile: UserProfileState,
     onUpdateDraft: ((CreateDraftState) -> CreateDraftState) -> Unit,
+    onSuggestTitles: () -> Unit,
     onGenerateLyrics: () -> Unit,
     onRewriteLyrics: (String) -> Unit,
     onGenerateSong: (Int) -> Unit
@@ -181,7 +183,7 @@ fun CreateStudioScreen(
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                listOf("SONG" to "Full Song", "LYRICS" to "Lyrics Lab", "INSTRUMENTAL" to "Instrumental").forEach { (id, label) ->
+                listOf("SONG" to "Text-to-Song", "LYRICS" to "Lyrics-to-Song", "INSTRUMENTAL" to "Instrumental").forEach { (id, label) ->
                     val selected = draft.mode == id
                     Box(
                         modifier = Modifier
@@ -208,21 +210,22 @@ fun CreateStudioScreen(
                             style = MaterialTheme.typography.labelLarge.copy(
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                             ),
-                            color = if (selected) Color.White else TextSecondary
+                            color = if (selected) Color.White else TextSecondary,
+                            maxLines = 1
                         )
                     }
                 }
             }
         }
 
-        // Prompt / Topic Input
+        // Prompt / Topic Input + Auto Title Suggestions
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 StudioSectionHeader(title = "Song Topic or Prompt")
                 OutlinedTextField(
                     value = draft.prompt,
                     onValueChange = { txt -> onUpdateDraft { it.copy(prompt = txt) } },
-                    label = { Text("Describe your vibe (e.g., Rainy breakup lo-fi, Shiva bass drop...)") },
+                    label = { Text("Describe your vibe (e.g., Heart broken rain song, Motivational rap...)") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("create_prompt_input"),
@@ -231,15 +234,78 @@ fun CreateStudioScreen(
                     shape = RoundedCornerShape(14.dp),
                     colors = fieldColors
                 )
-                OutlinedTextField(
-                    value = draft.title,
-                    onValueChange = { txt -> onUpdateDraft { it.copy(title = txt) } },
-                    label = { Text("Song Title (auto-generated if empty)") },
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = fieldColors
-                )
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = draft.title,
+                        onValueChange = { txt -> onUpdateDraft { it.copy(title = txt) } },
+                        label = { Text("Song Title") },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = fieldColors
+                    )
+                    OutlinedButton(
+                        onClick = onSuggestTitles,
+                        border = BorderStroke(1.dp, NeonPurple.copy(0.65f)),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .height(54.dp)
+                            .testTag("suggest_titles_btn")
+                    ) {
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = NeonPurple, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Titles", color = Color.White)
+                    }
+                }
+                if (draft.titleSuggestions.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        draft.titleSuggestions.forEach { suggested ->
+                            Surface(
+                                color = NeonPurple.copy(0.18f),
+                                shape = RoundedCornerShape(50.dp),
+                                border = BorderStroke(1.dp, NeonPurple.copy(0.5f)),
+                                modifier = Modifier
+                                    .height(48.dp)
+                                    .clip(RoundedCornerShape(50.dp))
+                                    .clickable { onUpdateDraft { it.copy(title = suggested) } }
+                            ) {
+                                Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                                    Text(suggested, style = MaterialTheme.typography.labelLarge, color = Color.White)
+                                }
+                            }
+                        }
+                    }
+                }
+                Text("Singing Style", style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SingingStyle.entries.forEach { st ->
+                        val active = draft.singingStyle == st
+                        Surface(
+                            color = if (active) ElectricMagenta.copy(0.24f) else ObsidianSurfaceVariant,
+                            shape = RoundedCornerShape(50.dp),
+                            border = BorderStroke(1.dp, if (active) ElectricMagenta else ObsidianOutline),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(50.dp))
+                                .clickable {
+                                    onUpdateDraft {
+                                        it.copy(
+                                            singingStyle = st,
+                                            bpm = (it.genre.defaultBpm + st.bpmDelta).coerceIn(60, 180)
+                                        )
+                                    }
+                                }
+                        ) {
+                            Box(Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                                Text(st.label, style = MaterialTheme.typography.labelLarge, color = if (active) Color.White else TextSecondary)
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -591,6 +657,8 @@ fun CreateStudioScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
+            Spacer(Modifier.height(10.dp))
+            StudioNoticeBanner(text = stringResource(R.string.copyright_notice))
         }
     }
 }

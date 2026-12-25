@@ -179,6 +179,12 @@ class StudioSynthEngine {
         liveMastering = params
     }
 
+    fun setMasterVolume(volume: Float) {
+        liveMastering = liveMastering.copy(masterVolume = volume.coerceIn(0f, 1f))
+    }
+
+    fun getMasterVolume(): Float = liveMastering.masterVolume
+
     fun updateDjState(transform: (DjMixerState) -> DjMixerState) {
         val next = transform(_djState.value)
         _djState.value = next

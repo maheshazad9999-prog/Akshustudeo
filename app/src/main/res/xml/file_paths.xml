@@ -2,4 +2,6 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <files-path name="exported_audio" path="exports/" />
     <external-files-path name="music_exports" path="Music/" />
+    <external-files-path name="pictures_exports" path="Pictures/" />
+    <files-path name="cover_exports" path="covers/" />
 </paths>
