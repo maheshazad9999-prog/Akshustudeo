@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Faltu Mein Gaana Banao</string>
+    <string name="app_tagline">Likho Kuch Bhi, AI Se Gaana Banwao!</string>
+    <string name="nav_home">Studio</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_dj">DJ Deck</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_profile">Profile</string>
+    <string name="firebase_required_notice">Sample Draft Mode: Enable Firebase in AI Studio to connect live Gemini AI generation &amp; cloud sync.</string>
+    <string name="audio_preview_notice">Audio uses the real-time on-device synth engine. Studio AI vocal singing requires connecting a cloud music API.</string>
+</resources>

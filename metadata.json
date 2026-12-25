@@ -1,0 +1,6 @@
+{
+  "name": "Faltu Mein Gaana Banao",
+  "description": "Likho Kuch Bhi, AI Se Gaana Banwao! An all-in-one AI music studio with lyrics generation, multi-genre composition, DJ remix studio, audio mastering, and cloud song library.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
